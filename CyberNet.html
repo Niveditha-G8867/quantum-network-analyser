@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CyberNet: Quantum Communications Analyzer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Orbitron', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #050510, #0c0f20);
+      color: #F0F8FF;
+      overflow-x: hidden;
+    }
+
+    #loadingScreen {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, #050510, #000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      flex-direction: column;
+    }
+
+    .glow-loader .orbital {
+      width: 70px;
+      height: 70px;
+      border: 6px solid #00f0ff;
+      border-top: 6px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 25px #00f0ff, 0 0 50px #00f0ff inset;
+      margin-bottom: 20px;
+    }
+
+    .glow-loader span {
+      color: #00f0ff;
+      font-size: 20px;
+      text-shadow: 0 0 12px #0ff, 0 0 30px #00f0ff;
+      animation: flicker 2s infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .container {
+      width: 90%;
+      margin: 50px auto;
+      padding: 35px;
+      background: rgba(10, 10, 20, 0.85);
+      border-radius: 16px;
+      box-shadow: 0 0 35px #00f0ffaa;
+      border: 2px solid #00f0ff;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00F0FF;
+      font-size: 42px;
+      text-shadow: 0 0 15px #00f0ff, 0 0 30px #00f0ff;
+      margin-bottom: 35px;
+    }
+
+    .menu {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .menu button, button {
+      background: transparent;
+      border: 2px solid #00f0ff;
+      color: #00f0ff;
+      padding: 14px 28px;
+      font-size: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 0 15px #00f0ff, 0 0 25px #00f0ff inset;
+      font-weight: bold;
+    }
+
+    .menu button:hover, button:hover {
+      background-color: #00f0ff33;
+      color: #0a0a0a;
+      box-shadow: 0 0 25px #00f0ff, 0 0 30px #00f0ff inset;
+    }
+
+    .content {
+      display: none;
+      padding: 30px;
+      background-color: #0f121f;
+      border-radius: 12px;
+      animation: fadeIn 0.5s ease-in-out;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
+    }
+
+    #networkVisualization {
+      width: 100%;
+      height: 500px;
+      margin: 20px auto;
+      background-color: #01040f;
+      border-radius: 12px;
+      border: 2px solid #00F0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #aaa;
+      box-shadow: 0 0 20px #00f0ff66;
+    }
+
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #141728;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 8px;
+      transition: background 0.3s;
+      border-left: 4px solid #00f0ff99;
+    }
+
+    li:hover {
+      background: #00F0FF;
+      color: #000;
+    }
+
+    input[type="text"], select {
+      padding: 12px;
+      width: 260px;
+      border-radius: 10px;
+      border: 1px solid #00F0FF;
+      background: #1a1d2f;
+      color: #fff;
+      font-size: 15px;
+      margin: 12px 0;
+      box-shadow: 0 0 8px #00f0ff33;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      box-shadow: 0 0 12px #0ff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen">
+    <div class="glow-loader">
+      <div class="orbital"></div>
+      <span>Booting Quantum Telecom Interface...</span>
+    </div>
+  </div>
+
+  <!-- MAIN INTERFACE -->
+  <div class="container" id="mainInterface" style="display:none;">
+    <h1>social network analysis: Quantum Communications Analyzer tool</h1>
+
+    <div class="menu">
+      <button onclick="announce('Creating Network'); showContent(1)">Create Network</button>
+      <button onclick="announce('Showing Data'); showContent(2)">Show Data</button>
+      <button onclick="announce('Network Visualization'); showContent(3)">Visualize</button>
+      <button onclick="announce('Add New Entity'); showContent(4)">Add Entity</button>
+      <button onclick="announce('Running Dijkstra Algorithm'); showContent(5)">Dijkstra</button>
+    </div>
+
+    <div class="content" id="content1">
+      <h3>Network Initialized</h3>
+      <p>Sample entities loaded into the system.</p>
+    </div>
+
+    <div class="content" id="content2">
+      <h3>Entity Call Data</h3>
+      <ul id="callConnectionsList"></ul>
+    </div>
+
+    <div class="content" id="content3">
+      <h3>Network Visualization</h3>
+      <input type="text" id="personName" placeholder="Enter person's name" />
+      <button onclick="displayPersonNetwork()">Visualize</button>
+      <div id="networkVisualization">Graph will load here...</div>
+      <div id="personConnections"></div>
+    </div>
+
+    <div class="content" id="content4">
+      <h3>Add New Telecom Entity</h3>
+      <input type="text" id="newEntityName" placeholder="Entity Name" />
+      <select id="newEntityType">
+        <option value="operator">Operator</option>
+        <option value="user">User</option>
+      </select>
+      <button onclick="addNewEntity()">Add Entity</button>
+    </div>
+
+    <div class="content" id="content5">
+      <h3>Dijkstra’s Shortest Paths</h3>
+      <button onclick="findShortestPath()">Run Algorithm</button>
+      <div id="pathResult"></div>
+    </div>
+  </div>
+
+  <script>
+    // VOICE ASSISTANT
+    function speak(message) {
+      const synth = window.speechSynthesis;
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.pitch = 1.2;
+      utterance.rate = 1;
+      utterance.voice = synth.getVoices().find(v => v.name.includes('Google') || v.default) || synth.getVoices()[0];
+      synth.speak(utterance);
+    }
+
+    function announce(text) {
+      speak(`Executing ${text}`);
+    }
+
+    // TELECOM NETWORK LOGIC
+    let telecomNetwork = JSON.parse(localStorage.getItem('telecomNetwork')) || {
+      'John Doe': { type: 'operator', calls: 4, callDuration: 10, callVolume: 150, connections: ['Jane Smith', 'Alice Cooper'] },
+      'Jane Smith': { type: 'user', calls: 3, callDuration: 15, callVolume: 200, connections: ['John Doe', 'Bob Johnson'] },
+      'Alice Cooper': { type: 'operator', calls: 2, callDuration: 5, callVolume: 100, connections: ['John Doe'] },
+      'Bob Johnson': { type: 'user', calls: 1, callDuration: 3, callVolume: 50, connections: ['Jane Smith'] },
+      'Charlie Brown': { type: 'user', calls: 2, callDuration: 7, callVolume: 120, connections: ['Bob Johnson', 'Alice Cooper'] }
+    };
+
+    function saveNetworkData() {
+      localStorage.setItem('telecomNetwork', JSON.stringify(telecomNetwork));
+    }
+
+    function updateCallConnections() {
+      const list = document.getElementById('callConnectionsList');
+      list.innerHTML = Object.keys(telecomNetwork).map(name => {
+        let d = telecomNetwork[name];
+        return `<li>${name}: Calls = ${d.calls}, Duration = ${d.callDuration} mins, Volume = ${d.callVolume} MB</li>`;
+      }).join('');
+    }
+
+    setInterval(() => {
+      Object.keys(telecomNetwork).forEach(name => {
+        let e = telecomNetwork[name];
+        if (e.calls > 0) {
+          e.callDuration += Math.floor(Math.random() * 4);
+          e.callVolume += Math.floor(Math.random() * 50);
+        }
+      });
+      updateCallConnections();
+      saveNetworkData();
+    }, 5000);
+
+    function showContent(id) {
+      document.querySelectorAll('.content').forEach(c => c.style.display = 'none');
+      document.getElementById(`content${id}`).style.display = 'block';
+      if (id === 2) updateCallConnections();
+    }
+
+    function displayPersonNetwork() {
+      const name = document.getElementById('personName').value;
+      if (!telecomNetwork[name]) return alert("Entity not found");
+
+      const nodes = [{ id: name, label: name, color: telecomNetwork[name].type === 'operator' ? 'cyan' : 'lime' }];
+      const edges = [];
+      telecomNetwork[name].connections.forEach(c => {
+        nodes.push({ id: c, label: c, color: telecomNetwork[c]?.type === 'operator' ? 'cyan' : 'lime' });
+        edges.push({ from: name, to: c });
+      });
+
+      const container = document.getElementById('networkVisualization');
+      new vis.Network(container, { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) }, {
+        nodes: { shape: 'dot', size: 18 },
+        edges: { arrows: 'to', color: '#0ff' },
+        physics: { barnesHut: { gravitationalConstant: -3000 } }
+      });
+
+      document.getElementById('personConnections').innerHTML =
+        `<h4>Connections of ${name}:</h4><ul>${telecomNetwork[name].connections.map(c => `<li>${c}</li>`).join('')}</ul>`;
+    }
+
+    function addNewEntity() {
+      const name = document.getElementById('newEntityName').value;
+      const type = document.getElementById('newEntityType').value;
+      if (!name || telecomNetwork[name]) return alert('Invalid or existing entity name');
+      telecomNetwork[name] = { type, calls: 0, callDuration: 0, callVolume: 0, connections: [] };
+      saveNetworkData();
+      alert(`${type} ${name} added.`);
+      document.getElementById('newEntityName').value = '';
+    }
+
+    function findShortestPath() {
+      const source = prompt("Enter source entity:");
+      if (!telecomNetwork[source]) {
+        document.getElementById('pathResult').innerHTML = `<p>Source not found.</p>`;
+        return;
+      }
+
+      const dist = {}, prev = {}, visited = new Set(), nodes = Object.keys(telecomNetwork);
+      nodes.forEach(n => { dist[n] = Infinity; prev[n] = null; });
+      dist[source] = 0;
+
+      while (visited.size < nodes.length) {
+        let u = null;
+        nodes.forEach(n => {
+          if (!visited.has(n) && (u === null || dist[n] < dist[u])) u = n;
+        });
+        if (!u || dist[u] === Infinity) break;
+        visited.add(u);
+        telecomNetwork[u].connections.forEach(v => {
+          if (dist[u] + 1 < dist[v]) {
+            dist[v] = dist[u] + 1;
+            prev[v] = u;
+          }
+        });
+      }
+
+      let result = `<h4>Shortest paths from ${source}:</h4><ul>`;
+      nodes.forEach(dest => {
+        if (dist[dest] === Infinity) {
+          result += `<li>${dest}: No path</li>`;
+        } else {
+          const path = [];
+          for (let at = dest; at; at = prev[at]) path.unshift(at);
+          result += `<li>${dest}: Distance = ${dist[dest]}, Path = ${path.join(" → ")}</li>`;
+        }
+      });
+      result += '</ul>';
+      document.getElementById('pathResult').innerHTML = result;
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loadingScreen').style.display = 'none';
+        document.getElementById('mainInterface').style.display = 'block';
+        speak('System ready. Welcome to the CyberNet Quantum Communications Analyzer.');
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
+
+<!-- 
+1. make look like a button
+2. change text color red on hover
+
+Cannot change html, only css.
+Look closely at
+-->  
+
+<div></div>
+<div></div>
+<div></div>
